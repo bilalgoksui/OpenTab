@@ -168,7 +168,17 @@ enum WindowIndex {
                 )
             )
         }
-        return result
+
+        // `.optionAll` does not list windows front-to-back, so ⌥⇥ kept landing on the same window.
+        // Order on-screen windows by real z-order (most recently used first); off-screen ones go last.
+        let onscreen = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        var zIndex: [CGWindowID: Int] = [:]
+        for (index, info) in onscreen.enumerated() {
+            if let id = info[kCGWindowNumber as String] as? CGWindowID { zIndex[id] = index }
+        }
+        return result.enumerated()
+            .sorted { ((zIndex[$0.element.id] ?? Int.max), $0.offset) < ((zIndex[$1.element.id] ?? Int.max), $1.offset) }
+            .map(\.element)
     }
 
     private static func axByWindowID() -> [CGWindowID: AXMeta] {
