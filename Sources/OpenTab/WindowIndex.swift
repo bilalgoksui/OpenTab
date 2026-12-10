@@ -14,11 +14,6 @@ struct SwitchWindow: Identifiable, Equatable, Hashable {
     let isOnscreen: Bool
 
     var id: String { "\(pid)-\(windowID)-\(title)" }
-
-    var displayTitle: String {
-        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? L10n.t("Window", "Pencere") : trimmed
-    }
 }
 
 private struct AXMeta {

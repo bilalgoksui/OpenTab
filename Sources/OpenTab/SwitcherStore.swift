@@ -36,9 +36,9 @@ final class SwitcherStore: ObservableObject {
 
     static func cardWidth(for count: Int, columns: Int) -> CGFloat {
         switch count {
-        case 0, 1: return 200
-        case 2: return 184
-        case 3, 4: return 172
+        case 0, 1: return 226
+        case 2: return 208
+        case 3, 4: return 194
         default: return columns >= 5 ? 152 : 164
         }
     }

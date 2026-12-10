@@ -28,22 +28,19 @@ struct SwitcherView: View {
         let padding: CGFloat = count <= 2 ? 12 : 18
         let radius: CGFloat = count <= 2 ? 20 : 28
 
-        return VStack(spacing: count <= 2 ? 10 : 14) {
-            cardGrid(maxHeight: max(120, maxHeight - 70))
-            hint
-        }
+        return cardGrid(maxHeight: max(120, maxHeight - 40))
         .padding(padding)
         .background {
             ZStack {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(.ultraThinMaterial)
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(Color.black.opacity(0.42))
+                    .fill(Theme.panelGradient)
             }
         }
         .overlay {
             RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
         }
         .shadow(color: .black.opacity(0.45), radius: count <= 2 ? 24 : 42, y: 16)
     }
@@ -53,7 +50,7 @@ struct SwitcherView: View {
         let cardWidth = SwitcherStore.cardWidth(for: store.windows.count, columns: columns)
         let gridItems = Array(repeating: GridItem(.fixed(cardWidth), spacing: 10), count: max(columns, 1))
         let rows = Int(ceil(Double(max(store.windows.count, 1)) / Double(max(columns, 1))))
-        let cardHeight = (cardWidth - 16) * 0.64 + 62
+        let cardHeight = (cardWidth - 16) * 0.64 + 46
         let gridHeight = CGFloat(rows) * cardHeight + CGFloat(max(rows - 1, 0)) * 10
         let gridWidth = CGFloat(columns) * cardWidth + CGFloat(max(columns - 1, 0)) * 10
         let scrolling = gridHeight > maxHeight
@@ -103,14 +100,6 @@ struct SwitcherView: View {
         }
     }
 
-    private var hint: some View {
-        Text(L10n.t(
-            "⌥1–9 select   scroll wheel cycle   middle-click or × close   Esc cancel",
-            "⌥1–9 seç   tekerlek dolaş   orta tık veya × kapat   Esc iptal"
-        ))
-        .font(.system(size: 11, weight: .medium))
-        .foregroundStyle(Theme.muted)
-    }
 }
 
 private struct WindowCard: View {
@@ -176,23 +165,17 @@ private struct WindowCard: View {
                 .frame(width: width - 16, height: (width - 16) * 0.64)
             }
 
-            VStack(spacing: 2) {
-                Text(window.appName)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(1)
-                Text(window.displayTitle)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity)
+            Text(window.appName)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Theme.text)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
         }
         .padding(8)
         .frame(width: width)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(selected ? Color.white.opacity(0.08) : Theme.card)
+                .fill(selected ? Theme.accent.opacity(0.18) : Theme.card)
         )
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)

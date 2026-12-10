@@ -9,6 +9,15 @@ enum Theme {
     static let muted = Color.white.opacity(0.55)
     static let faint = Color.white.opacity(0.12)
     static let accent = Color(red: 0.35, green: 0.62, blue: 1.0)
+    static let panelGradient = LinearGradient(
+        colors: [
+            Color(red: 0.36, green: 0.30, blue: 0.62).opacity(0.50),
+            Color(red: 0.20, green: 0.32, blue: 0.58).opacity(0.42),
+            Color(red: 0.16, green: 0.44, blue: 0.52).opacity(0.40)
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
 }
 
 enum L10n {
