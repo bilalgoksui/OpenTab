@@ -40,7 +40,10 @@ struct OpenTabApp: App {
     private var launchAtLogin: Binding<Bool> {
         Binding(
             get: { LaunchAtLogin.isEnabled },
-            set: { _ = LaunchAtLogin.setEnabled($0) }
+            set: {
+                _ = LaunchAtLogin.setEnabled($0)
+                HubLink.reportLaunchAtLogin()
+            }
         )
     }
 }
@@ -62,6 +65,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkey = tap
         store.restartTap = { [weak tap] in tap?.start() }
         tap.start()
+
+        HubLink.start { [weak self] in
+            guard let store = self?.store else { return }
+            store.currentDisplayOnly = AppSettings().currentDisplayOnly
+            store.includeMinimized = AppSettings().includeMinimized
+        }
 
         if !store.accessibilityTrusted {
             AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
