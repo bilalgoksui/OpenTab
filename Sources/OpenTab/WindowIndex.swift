@@ -71,10 +71,13 @@ enum WindowIndex {
             if let screen, !intersects(snap.bounds, screen: screen) { continue }
             seen.insert(snap.id)
             let meta = ax[snap.id]
-            let minimized = meta?.minimized ?? !snap.onscreen
+            let minimized = meta?.minimized ?? false
+            let running = NSRunningApplication(processIdentifier: snap.pid)
+            // Offscreen windows that are neither minimized nor a hidden app's real (AX-visible) window
+            // are invisible helpers, e.g. Electron apps keep extra offscreen windows.
+            if !snap.onscreen && !minimized && !(running?.isHidden == true && meta != nil) { continue }
             if !includeMinimized && minimized { continue }
 
-            let running = NSRunningApplication(processIdentifier: snap.pid)
             let title = preferredTitle(ax: meta?.title, cg: snap.name)
             result.append(
                 SwitchWindow(
