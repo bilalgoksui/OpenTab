@@ -5,9 +5,11 @@ import SwiftUI
 @main
 struct OpenTabApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    /// MacHub can hide the icon; ⌥⇥ keeps working and reopening the app brings it back.
+    @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
 
     var body: some Scene {
-        MenuBarExtra("OpenTab", systemImage: "rectangle.on.rectangle.angled") {
+        MenuBarExtra("OpenTab", systemImage: "rectangle.on.rectangle.angled", isInserted: $showMenuBarIcon) {
             Button(L10n.t("Setup & permissions", "Kurulum ve izinler")) {
                 delegate.store.setup?.show()
             }
@@ -84,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        UserDefaults.standard.set(true, forKey: "showMenuBarIcon")
         store.setup?.show()
         return false
     }
