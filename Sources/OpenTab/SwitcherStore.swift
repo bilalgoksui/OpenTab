@@ -144,7 +144,9 @@ final class SwitcherStore: ObservableObject {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(200))
             guard isPresented else { return }
+            // Some apps (Chrome, Electron) take longer than 200ms to drop the window; don't show it again.
             windows = WindowIndex.list(currentDisplayOnly: currentDisplayOnly, includeMinimized: includeMinimized)
+                .filter { $0.windowID != window.windowID }
             if windows.isEmpty {
                 dismiss()
                 return

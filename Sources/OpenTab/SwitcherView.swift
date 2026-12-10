@@ -75,7 +75,7 @@ struct SwitcherView: View {
                 .overlay {
                     CardClickCatcher(
                         onLeft: { store.confirm(index: index) },
-                        onMiddle: { store.closeWindow(at: index) }
+                        onClose: { store.closeWindow(at: index) }
                     )
                 }
             }
@@ -105,8 +105,8 @@ struct SwitcherView: View {
 
     private var hint: some View {
         Text(L10n.t(
-            "⌥1–9 select   scroll wheel cycle   middle-click close   Esc cancel",
-            "⌥1–9 seç   tekerlek dolaş   orta tık kapat   Esc iptal"
+            "⌥1–9 select   scroll wheel cycle   middle-click or × close   Esc cancel",
+            "⌥1–9 seç   tekerlek dolaş   orta tık veya × kapat   Esc iptal"
         ))
         .font(.system(size: 11, weight: .medium))
         .foregroundStyle(Theme.muted)
@@ -145,6 +145,14 @@ private struct WindowCard: View {
 
                 VStack {
                     HStack(spacing: 4) {
+                        if selected {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 18, height: 18)
+                                .background(Circle().fill(Color.black.opacity(0.65)))
+                                .overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
+                        }
                         if window.isMinimized {
                             Image(systemName: "arrow.down.right.and.arrow.up.left")
                                 .font(.system(size: 9, weight: .bold))
@@ -216,34 +224,43 @@ private struct WindowCard: View {
 
 private struct CardClickCatcher: NSViewRepresentable {
     var onLeft: () -> Void
-    var onMiddle: () -> Void
+    var onClose: () -> Void
 
     func makeNSView(context: Context) -> CardClickView {
         let view = CardClickView()
         view.onLeft = onLeft
-        view.onMiddle = onMiddle
+        view.onClose = onClose
         return view
     }
 
     func updateNSView(_ nsView: CardClickView, context: Context) {
         nsView.onLeft = onLeft
-        nsView.onMiddle = onMiddle
+        nsView.onClose = onClose
     }
 }
 
 final class CardClickView: NSView {
     var onLeft: () -> Void = {}
-    var onMiddle: () -> Void = {}
+    var onClose: () -> Void = {}
 
+    /// The close badge sits 16pt in from the card's top-left (card padding + badge row padding), 18pt wide.
+    private static let closeHitRect = CGRect(x: 8, y: 8, width: 34, height: 34)
+
+    override var isFlipped: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func mouseDown(with event: NSEvent) {
-        onLeft()
+        let point = convert(event.locationInWindow, from: nil)
+        if Self.closeHitRect.contains(point) {
+            onClose()
+        } else {
+            onLeft()
+        }
     }
 
     override func otherMouseDown(with event: NSEvent) {
         if event.buttonNumber == 2 {
-            onMiddle()
+            onClose()
         }
     }
 }
